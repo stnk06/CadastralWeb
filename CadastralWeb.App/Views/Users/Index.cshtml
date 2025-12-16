@@ -1,0 +1,88 @@
+﻿@model IEnumerable<CadastralWeb.App.ViewModels.Users.UserListViewModel>
+
+@{
+    ViewData["Title"] = "Сотрудники";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">@ViewData["Title"]</h1>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-person-plus me-1"></i> Новый сотрудник
+        </a>
+    </div>
+
+    <!-- Сообщение об ошибке (например, при попытке удалить последнего админа) -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show glass-panel border-danger mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card glass-panel">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="bg-light">
+                    <tr>
+                        <th width="40%">Email / Логин</th>
+                        <th width="20%">Роль</th>
+                        <th width="20%">ID</th>
+                        <th width="20%" class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                Список пользователей пуст.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle bg-primary bg-opacity-10 p-2 me-3">
+                                            <i class="bi bi-person-fill text-primary"></i>
+                                        </div>
+                                        <span class="fw-bold">@user.Email</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (user.Role == "Admin")
+                                    {
+                                        <span class="badge bg-danger">Администратор</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Пользователь</span>
+                                    }
+                                </td>
+                                <td class="text-muted small">@user.Id</td>
+                                <td class="text-end">
+                                    <!-- Не даем удалить самого себя визуально (контроллер тоже защищает) -->
+                                    @if (User.Identity?.Name != user.Email)
+                                    {
+                                        <a asp-action="Delete" asp-route-id="@user.Id" class="btn btn-sm btn-outline-danger" title="Уволить">
+                                            <i class="bi bi-person-x"></i> Удалить
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small fst-italic me-2">Это вы</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

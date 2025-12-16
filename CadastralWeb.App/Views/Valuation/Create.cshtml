@@ -1,0 +1,63 @@
+﻿@model CadastralWeb.App.ViewModels.ValuationViewModel
+
+@{
+    ViewData["Title"] = "Новая оценка";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card glass-panel">
+                <div class="card-header bg-transparent border-0">
+                    <h3 class="mb-0 text-primary">@ViewData["Title"]</h3>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="ObjectId" class="form-label fw-bold"></label>
+                            <select asp-for="ObjectId" class="form-select" asp-items="ViewBag.Objects">
+                                <option value="" selected disabled>-- Выберите объект недвижимости --</option>
+                            </select>
+                            <span asp-validation-for="ObjectId" class="text-danger"></span>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="ValuationDate" class="form-label fw-bold"></label>
+                                <input asp-for="ValuationDate" class="form-control" type="date" />
+                                <span asp-validation-for="ValuationDate" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CadastralValue" class="form-label fw-bold"></label>
+                                <div class="input-group">
+                                    <input asp-for="CadastralValue" class="form-control" type="number" step="0.01" />
+                                    <span class="input-group-text">₽</span>
+                                </div>
+                                <span asp-validation-for="CadastralValue" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="ValuationMethod" class="form-label fw-bold"></label>
+                            <input asp-for="ValuationMethod" class="form-control" placeholder="Например: Сравнительный подход" />
+                            <span asp-validation-for="ValuationMethod" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-light me-md-2">Отмена</a>
+                            <button type="submit" class="btn btn-primary px-4">Создать</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

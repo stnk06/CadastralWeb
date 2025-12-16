@@ -1,0 +1,247 @@
+﻿@model CadastralWeb.App.ViewModels.ReportViewModel
+
+@{
+    ViewData["Title"] = "Аналитика";
+    var labels = Newtonsoft.Json.JsonConvert.SerializeObject(Model.Items.Select(x => x.GroupName));
+    var valuesTotal = Newtonsoft.Json.JsonConvert.SerializeObject(Model.Items.Select(x => x.TotalCadastralValue));
+    var valuesAvg = Newtonsoft.Json.JsonConvert.SerializeObject(Model.Items.Select(x => x.AverageCadastralValue));
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">@ViewData["Title"]</h1>
+        <a asp-action="ExportToPdf" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" class="btn btn-danger text-white shadow-sm">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Экспорт в PDF
+        </a>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="card glass-panel mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-muted small text-uppercase">Дата с</label>
+                    <input type="date" name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-muted small text-uppercase">Дата по</label>
+                    <input type="date" name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" class="form-control" />
+                </div>
+                <div class="col-md-4 d-grid">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-repeat me-1"></i> Обновить данные
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Графики -->
+    <div class="row mb-4 g-4">
+        <div class="col-lg-6">
+            <div class="card glass-panel h-100 border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pb-0">
+                    <h5 class="text-primary fw-bold mb-0"><i class="bi bi-pie-chart me-2"></i>Доля стоимости по регионам</h5>
+                    <p class="text-muted small">Распределение общей кадастровой стоимости</p>
+                </div>
+                <!-- Убрали max-width и увеличили min-height -->
+                <div class="card-body d-flex align-items-center justify-content-center" style="min-height: 450px;">
+                    <div style="width: 100%; height: 100%;">
+                        <canvas id="totalChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card glass-panel h-100 border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pb-0">
+                    <h5 class="text-primary fw-bold mb-0"><i class="bi bi-bar-chart me-2"></i>Средняя стоимость объекта</h5>
+                    <p class="text-muted small">Сравнение средней цены по регионам</p>
+                </div>
+                <div class="card-body d-flex align-items-center" style="min-height: 450px;">
+                    <div style="width: 100%; height: 100%;">
+                        <canvas id="avgChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблица -->
+    <div class="card glass-panel shadow-sm border-0">
+        <div class="card-header bg-transparent border-0">
+            <h5 class="text-primary fw-bold mb-0"><i class="bi bi-table me-2"></i>Детальные данные</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Регион</th>
+                            <th class="text-center">Объектов</th>
+                            <th class="text-end">Общая стоимость</th>
+                            <th class="text-end">Средняя стоимость</th>
+                            <th class="text-end text-muted small">Мин.</th>
+                            <th class="text-end text-muted small pe-4">Макс.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Items.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-5">Нет данных за выбранный период</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark">@item.GroupName</td>
+                                    <td class="text-center"><span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3">@item.ObjectCount</span></td>
+                                    <td class="text-end text-success fw-bold">@item.TotalCadastralValue.ToString("N0") ₽</td>
+                                    <td class="text-end fw-bold">@item.AverageCadastralValue.ToString("N0") ₽</td>
+                                    <td class="text-end text-muted small">@item.MinValue.ToString("N0")</td>
+                                    <td class="text-end text-muted small pe-4">@item.MaxValue.ToString("N0")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        Chart.defaults.font.family = "'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif";
+        Chart.defaults.color = '#546e7a';
+
+        const labels = @Html.Raw(labels);
+        const dataTotal = @Html.Raw(valuesTotal);
+        const dataAvg = @Html.Raw(valuesAvg);
+
+        const ctxTotal = document.getElementById('totalChart').getContext('2d');
+
+        const palette = [
+            '#2e7d32', '#00897b', '#1e88e5', '#7cb342',
+            '#fdd835', '#fb8c00', '#8e24aa', '#e53935',
+            '#43a047', '#00acc1', '#3949ab', '#c0ca33'
+        ];
+
+        new Chart(ctxTotal, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: dataTotal,
+                    backgroundColor: palette,
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false, // Важно: позволяет графику заполнять контейнер
+                cutout: '60%',
+                plugins: {
+                    legend: {
+                        position: 'bottom', // ИЗМЕНЕНО: Легенда теперь снизу
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20,
+                            boxWidth: 10,
+                            font: { size: 11 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        titleColor: '#1f2937',
+                        bodyColor: '#1f2937',
+                        borderColor: 'rgba(0,0,0,0.1)',
+                        borderWidth: 1,
+                        padding: 12,
+                        boxPadding: 6,
+                        usePointStyle: true,
+                        callbacks: {
+                            label: function(context) {
+                                let value = context.raw;
+                                return ' ' + new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumSignificantDigits: 3 }).format(value);
+                            }
+                        }
+                    }
+                },
+                layout: {
+                    padding: 10
+                }
+            }
+        });
+
+        const ctxAvg = document.getElementById('avgChart').getContext('2d');
+        const gradientAvg = ctxAvg.createLinearGradient(0, 0, 0, 400);
+        gradientAvg.addColorStop(0, 'rgba(46, 125, 50, 0.8)');
+        gradientAvg.addColorStop(1, 'rgba(165, 214, 167, 0.2)');
+
+        new Chart(ctxAvg, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Средняя стоимость',
+                    data: dataAvg,
+                    backgroundColor: gradientAvg,
+                    borderColor: '#2e7d32',
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    barPercentage: 0.6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        titleColor: '#1f2937',
+                        bodyColor: '#1f2937',
+                        borderColor: 'rgba(0,0,0,0.1)',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' }).format(context.raw);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)',
+                            borderDash: [5, 5]
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return (value / 1000000).toFixed(1) + ' млн';
+                            },
+                            font: { size: 11 }
+                        }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            autoSkip: false, // Показываем все подписи
+                            maxRotation: 45, // Наклон подписей если не влезают
+                            minRotation: 0,
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

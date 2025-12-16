@@ -1,0 +1,184 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Кадастровая АИС</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <div class="app-container">
+            <aside class="sidebar">
+                <div class="d-flex align-items-center justify-content-between mb-4 px-2 flex-shrink-0">
+                    <a asp-controller="Home" asp-action="Index" class="sidebar-brand m-0 text-decoration-none">
+                        <i class="bi bi-house-door-fill text-primary"></i>
+                        <span class="fw-bold text-dark lh-sm" style="font-size: 1rem;">Отдел кадастровой<br>оценки</span>
+                    </a>
+                    <button id="sidebarToggle" class="d-none d-md-block btn btn-sm btn-light rounded-circle shadow-sm" style="width: 32px; height: 32px; padding: 0;" title="Свернуть">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                </div>
+
+                <div class="sidebar-content flex-grow-1 overflow-auto custom-scrollbar">
+                    <ul class="nav nav-pills flex-column mb-auto">
+                        <li class="nav-item">
+                            <a asp-controller="Home" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")">
+                                <i class="bi bi-grid-1x2-fill"></i>
+                                <span>Главное меню</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-category">Управление</li>
+
+                        <li class="nav-item">
+                            <a asp-controller="RealEstate" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "RealEstate" ? "active" : "")">
+                                <i class="bi bi-building"></i>
+                                <span>Недвижимость</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Valuation" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Valuation" ? "active" : "")">
+                                <i class="bi bi-calculator"></i>
+                                <span>Оценки</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Document" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Document" ? "active" : "")">
+                                <i class="bi bi-folder2-open"></i>
+                                <span>Документы</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Report" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Report" ? "active" : "")">
+                                <i class="bi bi-pie-chart-fill"></i>
+                                <span>Аналитика</span>
+                            </a>
+                        </li>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-category text-danger">Администрирование</li>
+                            <li class="nav-item">
+                                <a asp-controller="Users" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Users" ? "active" : "")">
+                                    <i class="bi bi-people-fill"></i>
+                                    <span>Сотрудники</span>
+                                </a>
+                            </li>
+                            <li class="nav-category">Справочники</li>
+                            <li class="nav-item">
+                                <a asp-controller="Region" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Region" ? "active" : "")">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                    <span>Регионы</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="RealEstateType" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "RealEstateType" ? "active" : "")">
+                                    <i class="bi bi-houses-fill"></i>
+                                    <span>Типы недвижимости</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="DocumentType" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "DocumentType" ? "active" : "")">
+                                    <i class="bi bi-file-earmark-richtext-fill"></i>
+                                    <span>Типы документов</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="ValuationParameter" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "ValuationParameter" ? "active" : "")">
+                                    <i class="bi bi-sliders2"></i>
+                                    <span>Параметры оценки</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                <div class="user-profile-container mt-auto pt-3 border-top flex-shrink-0">
+                    <div class="dropdown">
+                        <a href="#" class="d-flex align-items-center text-dark text-decoration-none dropdown-toggle p-2 rounded hover-bg" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="user-avatar flex-shrink-0 bg-primary text-white d-flex align-items-center justify-content-center rounded-circle" style="width: 32px; height: 32px;">
+                                @User.Identity?.Name?.Substring(0, 1).ToUpper()
+                            </div>
+                            <div class="user-info ms-2 overflow-hidden">
+                                <div class="fw-bold text-truncate" style="font-size: 0.9rem;">
+                                    @(User.IsInRole("Admin") ? "Администратор" : "Сотрудник")
+                                </div>
+                                <div class="text-muted small text-truncate" style="font-size: 0.75rem;">@User.Identity?.Name</div>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu shadow border-0 text-small" aria-labelledby="dropdownUser1">
+                            <li><a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">Выйти</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="main-content flex-grow-1">
+                <div class="d-lg-none p-3 pb-0">
+                    <button id="mobileSidebarToggle" class="btn btn-white shadow-sm border">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+                </div>
+
+                <div class="container-fluid px-4 mt-3">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show glass-panel border-success" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show glass-panel border-danger" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                </div>
+
+                @RenderBody()
+            </main>
+        </div>
+    }
+    else
+    {
+        <div class="container">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    }
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.8/jquery.inputmask.min.js"></script>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if ($.validator) {
+                $.validator.methods.number = function (value, element) {
+                    return this.optional(element) || /^-?(?:\d+)(?:[\.,]\d+)?$/.test(value);
+                };
+
+                $.validator.methods.range = function (value, element, param) {
+                    var globalizedValue = value.replace(",", ".");
+                    return this.optional(element) || (globalizedValue >= param[0] && globalizedValue <= param[1]);
+                };
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,55 @@
+﻿@model CadastralWeb.App.ViewModels.RealEstateObjectViewModel
+
+@{
+    ViewData["Title"] = Model.PageTitle;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card glass-panel border-danger">
+                <div class="card-header border-0 bg-transparent text-center">
+                    <div class="mb-3 text-danger">
+                        <i class="bi bi-exclamation-circle" style="font-size: 3rem;"></i>
+                    </div>
+                    <h3 class="mb-0 text-danger">Подтверждение удаления</h3>
+                    <p class="text-muted mt-2">
+                        Вы действительно хотите удалить этот объект недвижимости?
+                        <br />
+                        Вместе с ним будут удалены все связанные <strong>документы</strong> и <strong>оценки</strong>.
+                    </p>
+                </div>
+
+                <div class="card-body">
+                    <div class="row mb-4 text-center">
+                        <div class="col-md-4">
+                            <span class="d-block text-muted small text-uppercase">Кадастровый номер</span>
+                            <span class="fw-bold fs-5">@Model.CadastralNumber</span>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="d-block text-muted small text-uppercase">Регион</span>
+                            <span class="fw-bold">@Model.RegionName</span>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="d-block text-muted small text-uppercase">Площадь</span>
+                            <span class="fw-bold">@Model.TotalArea.ToString("N2") м²</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 text-center">
+                        <span class="d-block text-muted small text-uppercase">Адрес</span>
+                        <span class="fw-bold">@Model.Address</span>
+                    </div>
+
+                    <form asp-action="Delete" class="text-center">
+                        <input type="hidden" asp-for="Id" />
+                        <div class="d-flex justify-content-center gap-3">
+                            <a asp-action="Index" class="btn btn-light px-4">Отмена</a>
+                            <button type="submit" class="btn btn-danger px-4">Удалить навсегда</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

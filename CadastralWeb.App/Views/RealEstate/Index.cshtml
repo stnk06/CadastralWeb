@@ -1,0 +1,122 @@
+﻿@model IEnumerable<CadastralWeb.App.ViewModels.RealEstateObjectViewModel>
+
+@{
+    ViewData["Title"] = "Объекты недвижимости";
+}
+
+<div class="container mt-4">
+    <!-- Шапка -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">@ViewData["Title"]</h1>
+        <div class="d-flex gap-2">
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Import" class="btn btn-outline-success bg-white bg-opacity-50">
+                    <i class="bi bi-file-earmark-arrow-up me-1"></i> Импорт
+                </a>
+            }
+            <a asp-action="ExportToExcel" class="btn btn-success text-white shadow-sm">
+                <i class="bi bi-file-earmark-excel me-1"></i> Скачать
+            </a>
+            <a asp-action="Create" class="btn btn-primary shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Новый объект
+            </a>
+        </div>
+    </div>
+
+    <!-- Фильтры (Строгая сетка 4-3-3-2 как в других разделах) -->
+    <div class="card glass-panel mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-muted small text-uppercase">Поиск</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-primary"></i></span>
+                        <input type="text" name="searchString" value="@ViewBag.CurrentFilter" class="form-control border-start-0 ps-0" placeholder="Адрес или кад. номер..." />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold text-muted small text-uppercase">Регион</label>
+                    <select name="regionId" class="form-select" asp-items="ViewBag.Regions">
+                        <option value="">Все регионы</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold text-muted small text-uppercase">Тип</label>
+                    <select name="typeId" class="form-select" asp-items="ViewBag.Types">
+                        <option value="">Все типы</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-funnel me-1"></i> Фильтр
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Таблица -->
+    <div class="card glass-panel">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 text-nowrap">Кадастровый номер</th>
+                            <th>Адрес</th>
+                            <th>Регион</th>
+                            <th>Тип</th>
+                            <th class="text-nowrap">Площадь</th>
+                            <th class="text-end pe-4">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-5">
+                                    <i class="bi bi-building display-4 d-block mb-3 text-secondary" style="opacity: 0.5"></i>
+                                    Объекты не найдены.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr style="cursor: pointer;" onclick="location.href='@Url.Action("Details", new { id = item.Id })'">
+                                    <td class="ps-4 fw-bold text-nowrap">@item.CadastralNumber</td>
+                                    <td>
+                                        <div class="text-truncate" style="max-width: 250px;" title="@item.Address">
+                                            @item.Address
+                                        </div>
+                                    </td>
+                                    <td>@item.RegionName</td>
+                                    <td><span class="badge bg-light text-dark border text-wrap">@item.TypeName</span></td>
+                                    <td class="text-nowrap">@item.TotalArea.ToString("N1") м²</td>
+                                    <td class="text-end pe-4 text-nowrap" onclick="event.stopPropagation();">
+                                        <div class="btn-group" role="group">
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Редактировать">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info" title="Детали">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            @if (User.IsInRole("Admin"))
+                                            {
+                                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

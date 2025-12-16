@@ -1,0 +1,68 @@
+﻿@model IEnumerable<CadastralWeb.App.ViewModels.RegionViewModel>
+
+@{
+    ViewData["Title"] = "Справочник регионов";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">@ViewData["Title"]</h1>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Добавить регион
+        </a>
+    </div>
+
+    <div class="card glass-panel">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th width="60%">@Html.DisplayNameFor(model => model.Name)</th>
+                        <th width="20%">@Html.DisplayNameFor(model => model.Code)</th>
+                        <th width="20%" class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">
+                                Записей пока нет. Создайте первую!
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <!-- ID скрыт -->
+                                <td class="fw-bold">@item.Name</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.Code))
+                                    {
+                                        <span class="badge bg-secondary text-white">@item.Code</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Редактировать">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

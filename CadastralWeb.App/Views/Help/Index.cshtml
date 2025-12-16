@@ -1,0 +1,195 @@
+﻿@{
+    ViewData["Title"] = "Руководство пользователя";
+}
+
+<div class="container py-4">
+    <!-- Шапка страницы -->
+    <div class="d-flex align-items-center justify-content-between mb-5 border-bottom pb-3">
+        <div>
+            <h1 class="display-6 fw-bold text-primary mb-0">
+                <i class="bi bi-question-circle-fill me-2"></i>Справка
+            </h1>
+            <p class="text-muted mt-2 mb-0">Руководство пользователя системы «CadastralWeb»</p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> На главную
+        </a>
+    </div>
+
+    <div class="row g-5">
+        <!-- Боковая навигация (Sticky) -->
+        <div class="col-lg-3">
+            <div class="sticky-top" style="top: 2rem; z-index: 100;">
+                <nav id="navbar-help" class="nav nav-pills flex-column bg-white p-3 rounded shadow-sm border">
+                    <span class="text-uppercase text-muted small fw-bold mb-2 px-3">Содержание</span>
+                    <a class="nav-link mb-1" href="#section-1">1. Общие сведения</a>
+                    <a class="nav-link mb-1" href="#section-2">2. Роли и доступ</a>
+                    <a class="nav-link mb-1" href="#section-3">3. Основные функции</a>
+                    <nav class="nav nav-pills flex-column ms-3">
+                        <a class="nav-link py-1 small" href="#func-objects">Объекты</a>
+                        <a class="nav-link py-1 small" href="#func-valuation">Оценка</a>
+                        <a class="nav-link py-1 small" href="#func-import">Импорт</a>
+                    </nav>
+                    <a class="nav-link mb-1 mt-2 text-danger" href="#section-4">4. Решение проблем</a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Контент -->
+        <div class="col-lg-9" data-bs-spy="scroll" data-bs-target="#navbar-help" data-bs-offset="100" tabindex="0">
+
+            <!-- Секция 1 -->
+            <section id="section-1" class="mb-5 scroll-margin-top">
+                <div class="card glass-panel border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h3 class="fw-bold text-primary mb-3">1. Общие сведения</h3>
+                        <p class="lead">Система предназначена для автоматизации процессов кадастровой оценки недвижимости.</p>
+                        <hr>
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold"><i class="bi bi-check2-circle text-success me-2"></i>Возможности</h6>
+                                <ul class="list-unstyled text-muted small">
+                                    <li class="mb-2">Ведение реестра объектов недвижимости.</li>
+                                    <li class="mb-2">Автоматический расчет кадастровой стоимости.</li>
+                                    <li class="mb-2">Хранение истории оценок и документов.</li>
+                                    <li>Формирование аналитических отчетов.</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold"><i class="bi bi-pc-display text-primary me-2"></i>Требования</h6>
+                                <ul class="list-unstyled text-muted small">
+                                    <li class="mb-2">ОС: Windows 10/11.</li>
+                                    <li class="mb-2">ПО: .NET Desktop Runtime 8.0.</li>
+                                    <li>Экран: Разрешение от 1366x768.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Секция 2 -->
+            <section id="section-2" class="mb-5 scroll-margin-top">
+                <h3 class="fw-bold mb-4">2. Роли и права доступа</h3>
+                <div class="table-responsive bg-white rounded shadow-sm border">
+                    <table class="table table-hover mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th width="25%">Роль</th>
+                                <th>Доступные действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <span class="badge bg-danger rounded-pill">Администратор</span>
+                                </td>
+                                <td>
+                                    <ul class="mb-0 ps-3">
+                                        <li>Полный доступ ко всем разделам.</li>
+                                        <li>Управление справочниками (Регионы, Типы).</li>
+                                        <li>Регистрация и удаление сотрудников.</li>
+                                        <li>Удаление ошибочных записей.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <span class="badge bg-success rounded-pill">Сотрудник</span>
+                                </td>
+                                <td>
+                                    <ul class="mb-0 ps-3">
+                                        <li>Просмотр и поиск данных.</li>
+                                        <li>Создание и редактирование объектов/оценок.</li>
+                                        <li>Импорт данных из Excel.</li>
+                                        <li><strong>Запрещено:</strong> Удаление данных и правка справочников.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Секция 3 -->
+            <section id="section-3" class="mb-5 scroll-margin-top">
+                <h3 class="fw-bold mb-4">3. Основные функции</h3>
+
+                <!-- Объекты -->
+                <div id="func-objects" class="card mb-4 border-0 bg-light">
+                    <div class="card-body">
+                        <h5 class="fw-bold text-dark"><i class="bi bi-building me-2"></i>Работа с недвижимостью</h5>
+                        <p>Раздел "Недвижимость" позволяет вести учет объектов.</p>
+                        <ol class="list-group list-group-numbered">
+                            <li class="list-group-item bg-transparent border-0 py-1 ps-0">
+                                <strong>Добавление:</strong> Нажмите "Новый объект". Заполните кадастровый номер (маска XX:XX:XXXXXXX:XX).
+                            </li>
+                            <li class="list-group-item bg-transparent border-0 py-1 ps-0">
+                                <strong>Карта:</strong> При создании кликните по карте для авто-заполнения координат.
+                            </li>
+                            <li class="list-group-item bg-transparent border-0 py-1 ps-0">
+                                <strong>Поиск:</strong> Используйте поле фильтра для поиска по адресу или номеру.
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Оценка -->
+                <div id="func-valuation" class="card mb-4 border-0 bg-light">
+                    <div class="card-body">
+                        <h5 class="fw-bold text-dark"><i class="bi bi-calculator me-2"></i>Расчет стоимости</h5>
+                        <div class="alert alert-info border-0 shadow-sm">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            <strong>Авто-расчет:</strong> При создании объекта установите галочку "Автоматически создать оценку". Система рассчитает стоимость на основе площади и типа.
+                        </div>
+                        <p class="mb-0">Для ручного ввода перейдите в раздел "Оценки" -> "Новая оценка".</p>
+                    </div>
+                </div>
+
+                <!-- Импорт -->
+                <div id="func-import" class="card mb-4 border-0 bg-light">
+                    <div class="card-body">
+                        <h5 class="fw-bold text-dark"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Импорт данных</h5>
+                        <p>Поддерживается загрузка файлов <code>.xlsx</code>. Система попытается автоматически сопоставить колонки (ищите ключевые слова: "кадастр", "площадь", "адрес").</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Секция 4 -->
+            <section id="section-4" class="mb-5 scroll-margin-top">
+                <h3 class="fw-bold text-danger mb-4">4. Аварийные ситуации</h3>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-3 border border-danger bg-danger bg-opacity-10 rounded h-100">
+                            <h6 class="fw-bold text-danger">Неверный логин/пароль</h6>
+                            <p class="small mb-0">Проверьте раскладку клавиатуры и Caps Lock. Если пароль утерян — обратитесь к администратору.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 border border-warning bg-warning bg-opacity-10 rounded h-100">
+                            <h6 class="fw-bold text-dark">Ошибка подключения (DB Error)</h6>
+                            <p class="small mb-0">Сервер базы данных недоступен. Проверьте сетевое подключение.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="p-3 border bg-white rounded shadow-sm">
+                            <h6 class="fw-bold">Ошибки валидации</h6>
+                            <p class="small mb-0">Если поле подсвечено красным, наведите на него курсор. Частая ошибка: неверный формат кадастрового номера.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .scroll-margin-top {
+        scroll-margin-top: 2rem;
+    }
+
+    .nav-pills .nav-link.active {
+        background-color: #0d6efd;
+    }
+</style>

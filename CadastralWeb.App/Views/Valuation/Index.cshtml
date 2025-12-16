@@ -1,0 +1,119 @@
+﻿@model IEnumerable<CadastralWeb.App.ViewModels.ValuationViewModel>
+
+@{
+    ViewData["Title"] = "Реестр оценок";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">@ViewData["Title"]</h1>
+        <div class="d-flex gap-2">
+            @* Кнопка импорта скрыта по требованию
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Import" class="btn btn-outline-success bg-white bg-opacity-50">
+                    <i class="bi bi-file-earmark-arrow-up me-1"></i> Импорт
+                </a>
+            }
+            *@
+
+            <a asp-action="ExportToExcel" class="btn btn-success text-white shadow-sm">
+                <i class="bi bi-file-earmark-excel me-1"></i> Скачать
+            </a>
+            <a asp-action="Create" class="btn btn-primary shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Новая оценка
+            </a>
+        </div>
+    </div>
+
+    <div class="card glass-panel mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+                    <label for="liveSearchInput" class="form-label fw-bold text-muted small text-uppercase">Быстрый поиск</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-primary"></i></span>
+                        <input type="text" id="liveSearchInput" class="form-control border-start-0 ps-0" placeholder="Адрес, метод или стоимость..." autocomplete="off" />
+                    </div>
+                </div>
+
+                <!-- Фильтры по дате (Серверные) -->
+                <div class="col-md-3">
+                    <label for="dateFrom" class="form-label fw-bold text-muted small text-uppercase">Дата с</label>
+                    <input type="date" name="dateFrom" value="@ViewBag.DateFrom" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label for="dateTo" class="form-label fw-bold text-muted small text-uppercase">Дата по</label>
+                    <input type="date" name="dateTo" value="@ViewBag.DateTo" class="form-control" />
+                </div>
+
+                <!-- Кнопка фильтрации -->
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-funnel me-1"></i> Фильтр
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Таблица данных -->
+    <div class="card glass-panel">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle" id="dataTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Дата оценки</th>
+                            <th>Объект недвижимости</th>
+                            <th>Кадастровая стоимость</th>
+                            <th>Метод</th>
+                            <th class="text-end pe-4">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-5">
+                                    <i class="bi bi-currency-exchange display-4 d-block mb-3 text-secondary" style="opacity: 0.5"></i>
+                                    Оценки не найдены.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr class="searchable-row" style="cursor: pointer;" onclick="location.href='@Url.Action("Details", new { id = item.Id })'">
+                                    <td class="ps-4">@item.ValuationDate.ToString("dd.MM.yyyy")</td>
+                                    <td>
+                                        <span class="d-inline-block text-truncate" style="max-width: 300px;" title="@item.RealEstateObjectAddress">
+                                            @item.RealEstateObjectAddress
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold text-success">@item.CadastralValue.ToString("C2")</td>
+                                    <td><span class="badge bg-light text-dark border">@item.ValuationMethod</span></td>
+                                    <td class="text-end pe-4" onclick="event.stopPropagation();">
+                                        <div class="btn-group" role="group">
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Редактировать">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            @if (User.IsInRole("Admin"))
+                                            {
+                                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
